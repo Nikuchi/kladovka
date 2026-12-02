@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Регистрация{% endblock %}
+{% block content %}
+<div class="card auth-card">
+    <h2>Регистрация</h2>
+    <form method="POST" action="{{ url_for('register') }}">
+        <div class="form-group">
+            <label>Придумайте логин</label>
+            <input type="text" name="username" required placeholder="Логин">
+        </div>
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" required placeholder="user@example.com">
+        </div>
+        <div class="form-group">
+            <label>Пароль</label>
+            <input type="password" name="password" required placeholder="Пароль">
+        </div>
+        <button type="submit" class="btn btn-full">Создать аккаунт</button>
+    </form>
+    <p style="margin-top: 15px; font-size: 0.9rem; color: var(--text-muted); text-align: center;">
+        Уже есть аккаунт? <a href="{{ url_for('login') }}" style="color: var(--accent-color);">Войти</a>
+    </p>
+</div>
+{% endblock %}

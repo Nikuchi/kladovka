@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+
+{% block title %}Мой диск — Кладовка{% endblock %}
+
+{% block content %}
+<!-- Блок загрузки файлов на сервер IIS (Drag & Drop + выбор по клику) -->
+<div class="card">
+    <div class="header-flex">
+        <div>
+            <h1>Диск пользователя {{ user.username }}</h1>
+            <p class="muted">Всего файлов: {{ files|length }}</p>
+        </div>
+        <div>
+            {% if user.role == 'admin' %}
+                <span class="badge badge-admin">Администратор</span>
+            {% else %}
+                <span class="badge badge-user">Пользователь</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Шкала заполнения дискового пространства -->
+    <div class="quota-container">
+        <div class="quota-header">
+            <span>Занято: <strong>{{ total_size }}</strong> из <strong>{{ quota_str }}</strong></span>
+            {% if not is_admin %}
+                <span>{{ usage_percent }}%</span>
+            {% endif %}
+        </div>
+        {% if not is_admin %}
+            <div class="progress-track">
+                <div class="progress-fill {% if usage_percent >= 85 %}quota-warning{% endif %}"
+                     style="width: {{ usage_percent }}%;"></div>
+            </div>
+        {% endif %}
+    </div>
+    <form id="uploadForm" method="POST" action="{{ url_for('upload_file') }}" enctype="multipart/form-data">
+        <!-- Скрытое системное поле выбора файлов -->
+        <input type="file" id="fileInput" name="files" multiple required style="display: none;">
+
+        <!-- Интерактивная зона Drag & Drop -->
+        <div id="dropZone" class="upload-box">
+            <p id="dropText" style="font-size: 1.05rem; font-weight: 600; margin-bottom: 6px;">
+                Перетащите файлы сюда или нажмите для выбора
+            </p>
+            <span class="muted" style="font-size: 0.85rem;">
+                Загрузка на сервер начнется автоматически после выбора или сброса файлов
+            </span>
+        </div>
+    </form>
+</div>
+
+<!-- Сетка загруженных файлов -->
+<div class="card">
+    <h2>Мои файлы</h2>
+    {% if files %}
+        <div class="files-grid">
+            {% for f in files %}
+                <div class="file-card">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span class="file-ext">{{ f.ext }}</span>
+                            {% if f.is_public %}
+                                <span class="badge badge-admin">По ссылке</span>
+                            {% else %}
+                                <span class="muted" style="font-size: 0.78rem;">Приватный</span>
+                            {% endif %}
+                        </div>
+                        <div class="file-name">{{ f.original_name }}</div>
+                        <div class="file-meta">{{ f.size_str }} • {{ f.date }}</div>
+                    </div>
+
+                    <div class="file-actions">
+                        <a href="{{ url_for('download_file', file_id=f.doc_id) }}" class="btn btn-sm">Скачать</a>
+
+                        <form method="POST" action="{{ url_for('toggle_share', file_id=f.doc_id) }}" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-outline">
+                                {% if f.is_public %}Закрыть доступ{% else %}Поделиться{% endif %}
+                            </button>
+                        </form>
+
+                        {% if f.is_public %}
+                            <button type="button" class="btn btn-sm btn-success"
+                                    data-url="{{ url_for('public_share', token=f.share_token, _external=True) }}"
+                                    onclick="copyShareLink(this)">
+                                Ссылка
+                            </button>
+                        {% endif %}
+
+                        <form method="POST" action="{{ url_for('delete_file', file_id=f.doc_id) }}"
+                              onsubmit="return confirm('Удалить файл «{{ f.original_name }}» с сервера?');" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="muted">На вашем диске пока пусто. Перетащите первый файл в окно выше.</p>
+    {% endif %}
+</div>
+
+<script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const uploadForm = document.getElementById('uploadForm');
+    const dropText = document.getElementById('dropText');
+
+    // Клик по зоне открывает стандартное окно проводника
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    // Автоотправка при выборе файлов через проводник
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files.length > 0) {
+            dropText.textContent = `Загрузка файлов (${fileInput.files.length})...`;
+            uploadForm.submit();
+        }
+    });
+
+    // Отключаем стандартное поведение браузера (чтобы он не открыл файл во вкладке)
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+        });
+    });
+
+    // Подсвечиваем рамку, когда файл занесли над зоной
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'));
+    });
+
+    // Убираем подсветку, если увели курсор или бросили файл
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'));
+    });
+
+    // Перехватываем брошенные файлы, помещаем их в input и отправляем форму
+    dropZone.addEventListener('drop', (e) => {
+        const droppedFiles = e.dataTransfer.files;
+        if (droppedFiles.length > 0) {
+            fileInput.files = droppedFiles;
+            dropText.textContent = `Загрузка файлов (${droppedFiles.length})...`;
+            uploadForm.submit();
+        }
+    });
+
+    function copyShareLink(btn) {
+        const url = btn.getAttribute('data-url');
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(url).then(() => {
+                alert('Публичная ссылка скопирована в буфер обмена:\n' + url);
+            }).catch(() => {
+                fallbackCopy(url);
+            });
+        } else {
+            fallbackCopy(url);
+        }
+    }
+
+    function fallbackCopy(url) {
+        const textArea = document.createElement('textarea');
+        textArea.value = url;
+        textArea.setAttribute('readonly', '');
+        textArea.style.position = 'fixed';
+        textArea.style.top = '0';
+        textArea.style.left = '0';
+        textArea.style.opacity = '0';
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        textArea.setSelectionRange(0, 99999);
+        let copied = false;
+        try {
+            copied = document.execCommand('copy');
+        } catch (err) {
+            copied = false;
+        }
+        document.body.removeChild(textArea);
+        if (copied) {
+            alert('Публичная ссылка скопирована в буфер обмена:\n' + url);
+        } else {
+            prompt('Скопируйте ссылку вручную (Ctrl+C):', url);
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,4 @@
+Flask==3.0.3
+tinydb==4.8.0
+Werkzeug==3.0.3
+wfastcgi==3.0.0

@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Админ-панель — Кладовка{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Рукописная Админ-панель</h1>
+    <div class="admin-stats">
+        <div class="stat-box">
+            <span>Всего файлов на сервере</span>
+            <strong>{{ files|length }}</strong>
+        </div>
+        <div class="stat-box">
+            <span>Общий объем данных</span>
+            <strong>{{ total_server_size }}</strong>
+        </div>
+        <div class="stat-box">
+            <span>Пользователей</span>
+            <strong>{{ users|length }}</strong>
+        </div>
+    </div>
+</div>
+
+<!-- Все файлы всех пользователей на сервере -->
+<div class="card">
+    <h2>Все файлы на сервере IIS</h2>
+    <div class="table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Имя файла</th>
+                    <th>Владелец</th>
+                    <th>Размер</th>
+                    <th>Статус</th>
+                    <th>Дата</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in files %}
+                <tr>
+                    <td>#{{ f.doc_id }}</td>
+                    <td><strong>{{ f.original_name }}</strong></td>
+                    <td>{{ f.owner_name }}</td>
+                    <td>{{ f.size_str }}</td>
+                    <td>
+                        {% if f.is_public %}
+                            <span class="badge badge-admin">Публичный</span>
+                        {% else %}
+                            <span class="muted">Приватный</span>
+                        {% endif %}
+                    </td>
+                    <td class="muted">{{ f.date }}</td>
+                    <td class="actions-cell">
+                        <a href="{{ url_for('download_file', file_id=f.doc_id) }}" class="btn btn-sm">Скачать</a>
+                        <form method="POST" action="{{ url_for('delete_file', file_id=f.doc_id) }}"
+                              onsubmit="return confirm('Удалить файл {{ f.original_name }}?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="muted">Файлов на сервере пока нет.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Управление пользователями -->
+<div class="card">
+    <h2>Пользователи и роли</h2>
+    <div class="table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Логин</th>
+                    <th>Email</th>
+                    <th>Роль</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>#{{ u.doc_id }}</td>
+                    <td><strong>{{ u.username }}</strong></td>
+                    <td>{{ u.email }}</td>
+                    <td>
+                        {% if u.role == 'admin' %}
+                            <span class="badge badge-admin">admin</span>
+                        {% else %}
+                            <span class="badge badge-user">user</span>
+                        {% endif %}
+                    </td>
+                    <td class="actions-cell">
+                        {% if u.doc_id != session.get('user_id') %}
+                            <form method="POST" action="{{ url_for('toggle_role', user_id=u.doc_id) }}">
+                                <button type="submit" class="btn btn-sm">
+                                    {% if u.role == 'admin' %}Сделать user{% else %}Сделать admin{% endif %}
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ url_for('delete_user', user_id=u.doc_id) }}"
+                                  onsubmit="return confirm('Удалить пользователя {{ u.username }}?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                            </form>
+                        {% else %}
+                            <span class="muted" style="font-size: 0.85rem;">Текущий аккаунт</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

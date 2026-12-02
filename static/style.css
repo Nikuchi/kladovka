@@ -1,0 +1,396 @@
+/* ==========================================================================
+   1. НАСТРОЙКИ ЦВЕТОВ И ШРИФТОВ (МЕНЯТЬ МОЖНО ЗДЕСЬ)
+   ========================================================================== */
+:root {
+    --bg-main: #0f172a;          /* Основной фон всего сайта (темно-синий) */
+    --bg-card: #1e293b;          /* Фон карточек, форм и таблиц */
+    --bg-input: #0f172a;         /* Фон полей ввода и карточек файлов */
+    
+    --accent-color: #3b82f6;     /* Главный акцентный цвет (кнопки, ссылки) */
+    --accent-hover: #2563eb;     /* Цвет кнопки при наведении курсора */
+    
+    --danger-color: #ef4444;     /* Цвет кнопок удаления и ошибок */
+    --danger-hover: #dc2626;     /* Цвет кнопки удаления при наведении */
+    --success-color: #10b981;    /* Цвет успешных уведомлений и публичного доступа */
+    
+    --text-main: #f8fafc;        /* Основной цвет текста */
+    --text-muted: #94a3b8;       /* Второстепенный текст (размер, дата, подписи) */
+    --border-color: #334155;     /* Цвет рамок и разделительных линий */
+    
+    --border-radius: 10px;       /* Скругление углов */
+    --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* ==========================================================================
+   2. БАЗОВЫЕ СТИЛИ СТРАНИЦЫ
+   ========================================================================== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: var(--font-family);
+    line-height: 1.5;
+}
+
+.container {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.muted { color: var(--text-muted); }
+
+/* ==========================================================================
+   3. ШАПКА САЙТА (НАВИГАЦИЯ)
+   ========================================================================== */
+.navbar {
+    background-color: var(--bg-card);
+    border-bottom: 1px solid var(--border-color);
+    padding: 15px 0;
+}
+
+.navbar .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.logo {
+    font-size: 1.35rem;
+    font-weight: bold;
+    color: var(--text-main);
+    text-decoration: none;
+}
+
+.nav-links {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+}
+
+.nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.nav-links a:hover { color: var(--text-main); }
+
+/* ==========================================================================
+   4. КАРТОЧКИ, ФОРМЫ И КНОПКИ
+   ========================================================================== */
+.card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 24px;
+    margin-top: 20px;
+}
+
+.auth-card {
+    max-width: 440px;
+    margin: 40px auto;
+}
+
+.header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+h1, h2 { margin-bottom: 10px; font-weight: 600; }
+
+.form-group { margin-bottom: 15px; }
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.form-group input[type="text"],
+.form-group input[type="email"],
+.form-group input[type="password"] {
+    width: 100%;
+    padding: 10px 12px;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-main);
+    font-size: 0.95rem;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: var(--accent-color);
+}
+
+.btn {
+    display: inline-block;
+    padding: 9px 16px;
+    background-color: var(--accent-color);
+    color: #ffffff;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.btn:hover { background-color: var(--accent-hover); }
+.btn-full { width: 100%; text-align: center; }
+.btn-sm { padding: 5px 10px; font-size: 0.82rem; }
+
+.btn-outline {
+    background-color: transparent;
+    border-color: var(--border-color);
+    color: var(--text-main);
+}
+.btn-outline:hover { border-color: var(--accent-color); }
+
+.btn-success { background-color: var(--success-color); }
+.btn-success:hover { background-color: #059669; }
+
+.btn-danger { background-color: var(--danger-color); }
+.btn-danger:hover { background-color: var(--danger-hover); }
+
+.badge {
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 0.78rem;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.badge-admin {
+    background-color: rgba(16, 185, 129, 0.2);
+    color: var(--success-color);
+    border: 1px solid var(--success-color);
+}
+
+.badge-user {
+    background-color: rgba(59, 130, 246, 0.2);
+    color: var(--accent-color);
+    border: 1px solid var(--accent-color);
+}
+
+.alert {
+    padding: 12px 15px;
+    border-radius: 8px;
+    margin-top: 15px;
+}
+
+.alert-error {
+    background-color: rgba(239, 68, 68, 0.15);
+    border: 1px solid var(--danger-color);
+    color: #fca5a5;
+}
+
+.alert-success {
+    background-color: rgba(16, 185, 129, 0.15);
+    border: 1px solid var(--success-color);
+    color: #6ee7b7;
+}
+
+/* ==========================================================================
+   5. ЗОНА ЗАГРУЗКИ И ПЛИТКИ ФАЙЛОВ ОБЛАЧНОГО ДИСКА
+   ========================================================================== */
+.upload-box {
+    border: 2px dashed var(--border-color);
+    background-color: var(--bg-input);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    text-align: center;
+    margin-top: 10px;
+}
+
+.upload-box input[type="file"] {
+    margin-bottom: 12px;
+    color: var(--text-muted);
+}
+
+/* Сетка карточек файлов */
+.files-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 16px;
+    margin-top: 15px;
+}
+
+.file-card {
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.file-card:hover {
+    border-color: var(--accent-color);
+}
+
+.file-ext {
+    display: inline-block;
+    padding: 3px 8px;
+    background-color: var(--bg-card);
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: var(--accent-color);
+}
+
+.file-name {
+    font-weight: 600;
+    word-break: break-word;
+    margin: 10px 0 6px 0;
+}
+
+.file-meta {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+}
+
+.file-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-color);
+}
+
+/* Блок предпросмотра на публичной странице "Поделиться" */
+.preview-box {
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 15px;
+    text-align: center;
+    margin: 15px 0;
+    max-height: 350px;
+    overflow: auto;
+}
+
+.preview-box img {
+    max-width: 100%;
+    max-height: 300px;
+    border-radius: 6px;
+}
+
+/* ==========================================================================
+   6. РУКОПИСНАЯ АДМИН-ПАНЕЛЬ
+   ========================================================================== */
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+}
+
+.stat-box {
+    background-color: var(--bg-input);
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+}
+
+.stat-box span { display: block; color: var(--text-muted); font-size: 0.85rem; }
+.stat-box strong { font-size: 1.5rem; color: var(--accent-color); }
+
+.table-wrapper { overflow-x: auto; }
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.admin-table th, .admin-table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.admin-table th {
+    background-color: var(--bg-input);
+    color: var(--text-muted);
+    font-size: 0.88rem;
+}
+
+.actions-cell { display: flex; gap: 6px; }
+
+/* ==========================================================================
+   8. ЗОНА ЗАГРУЗКИ (DRAG & DROP) И ПЛИТКИ ФАЙЛОВ ОБЛАЧНОГО ДИСКА
+   ========================================================================== */
+.upload-box {
+    border: 2px dashed var(--border-color);
+    background-color: var(--bg-input);
+    border-radius: var(--border-radius);
+    padding: 32px 20px;
+    text-align: center;
+    margin-top: 10px;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
+}
+
+/* Подсветка рамки при наведении курсора или перетаскивании файла мышкой */
+.upload-box:hover,
+.upload-box.dragover {
+    border-color: var(--accent-color);
+    background-color: rgba(59, 130, 246, 0.08);
+}
+
+.upload-box.dragover {
+    transform: scale(1.01);
+}
+
+/* ==========================================================================
+   9. ШКАЛА ДИСКОВОЙ КВОТЫ (ПРОГРЕСС-БАР ХРАНИЛИЩА)
+   ========================================================================== */
+.quota-container {
+    margin: 14px 0 18px 0;
+    background-color: var(--bg-input);
+    padding: 12px 15px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+}
+
+.quota-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.88rem;
+    margin-bottom: 8px;
+    color: var(--text-muted);
+}
+
+.progress-track {
+    width: 100%;
+    height: 8px;
+    background-color: var(--bg-card);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background-color: var(--accent-color);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+}
+
+/* Если диск заполнен более чем на 85%, полоса становится красной */
+.progress-fill.quota-warning {
+    background-color: var(--danger-color);
+}

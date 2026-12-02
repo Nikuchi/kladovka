@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Вход в систему{% endblock %}
+{% block content %}
+<div class="card auth-card">
+    <h2>Вход в облако</h2>
+    <form method="POST" action="{{ url_for('login') }}">
+        <div class="form-group">
+            <label>Логин</label>
+            <input type="text" name="username" required placeholder="По умолчанию: tapki_v_tanki">
+        </div>
+        <div class="form-group">
+            <label>Пароль</label>
+            <input type="password" name="password" required placeholder="По умолчанию: parol_top_nevzlomaesh">
+        </div>
+        <button type="submit" class="btn btn-full">Войти</button>
+    </form>
+    <p style="margin-top: 15px; font-size: 0.9rem; color: var(--text-muted); text-align: center;">
+        Нет аккаунта? <a href="{{ url_for('register') }}" style="color: var(--accent-color);">Зарегистрироваться</a>
+    </p>
+</div>
+{% endblock %}
